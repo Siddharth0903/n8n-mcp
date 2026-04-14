@@ -117,7 +117,7 @@ async def update_workflow(
         body["connections"] = connections
     if settings is not None:
         body["settings"] = settings
-    data = await client.put(f"/workflows/{workflow_id}", body=body)
+    data = await client.patch(f"/workflows/{workflow_id}", body=body)
     return json.dumps(data, default=str, indent=2)
 
 
@@ -386,12 +386,16 @@ async def _run_and_inspect(
     if isinstance(exec_resp, dict):
         exec_id = exec_resp.get("id") or exec_resp.get("executionId")
 
-    # If we got an execution ID, fetch full details; otherwise use what we have
+    # If we got an execution ID, poll with backoff until execution finishes
     exec_detail = exec_resp
     if exec_id:
-        # Brief pause to let the execution finish
-        await asyncio.sleep(1)
-        exec_detail = await client.get(f"/executions/{exec_id}", includeData=True)
+        for attempt in range(5):
+            await asyncio.sleep(0.5 * (attempt + 1))
+            exec_detail = await client.get(f"/executions/{exec_id}", includeData=True)
+            if isinstance(exec_detail, dict):
+                status = exec_detail.get("status", "")
+                if status in ("success", "error", "crashed", "canceled"):
+                    break
 
     if isinstance(exec_detail, dict) and "error" in exec_detail:
         return {

@@ -14,6 +14,7 @@ from n8n_mcp.client import N8NClient
 def test_settings():
     """Settings with write_mode enabled for testing."""
     return Settings(
+        _env_file=None,
         base_url="http://n8n-test:5678",
         api_key="test-api-key",
         write_mode=True,
@@ -26,6 +27,7 @@ def test_settings():
 def readonly_settings():
     """Settings with write_mode disabled."""
     return Settings(
+        _env_file=None,
         base_url="http://n8n-test:5678",
         api_key="test-api-key",
         write_mode=False,

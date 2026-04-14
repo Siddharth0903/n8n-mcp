@@ -10,9 +10,9 @@ services:
       - DB_POSTGRESDB_PORT=5432
       - DB_POSTGRESDB_DATABASE=n8n
       - DB_POSTGRESDB_USER=n8n
-      - DB_POSTGRESDB_PASSWORD=n8n
-      - GENERIC_TIMEZONE=America/New_York
-      - N8N_ENCRYPTION_KEY=change-me-in-production
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD:-n8n}
+      - GENERIC_TIMEZONE=${TZ:-America/New_York}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-change-me-in-production}
       - N8N_SECURE_COOKIE=false
     volumes:
       - n8n_data:/home/node/.n8n
@@ -26,7 +26,7 @@ services:
     environment:
       - POSTGRES_DB=n8n
       - POSTGRES_USER=n8n
-      - POSTGRES_PASSWORD=n8n
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-n8n}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

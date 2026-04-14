@@ -66,3 +66,19 @@ async def update_tag(client: N8NClient, tag_id: str, name: str) -> str:
         return err
     data = await client.put(f"/tags/{tag_id}", body={"name": name})
     return json.dumps(data, default=str, indent=2)
+
+
+async def delete_tag(client: N8NClient, tag_id: str) -> str:
+    """Delete a tag. Requires write_mode.
+
+    Args:
+        client: The N8N API client.
+        tag_id: The tag ID to delete.
+
+    Returns:
+        JSON object confirming deletion.
+    """
+    if err := client.require_write():
+        return err
+    data = await client.delete(f"/tags/{tag_id}")
+    return json.dumps(data, default=str, indent=2)

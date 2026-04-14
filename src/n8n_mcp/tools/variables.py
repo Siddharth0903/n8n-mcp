@@ -67,3 +67,19 @@ async def update_variable(
         f"/variables/{variable_id}", body={"key": key, "value": value}
     )
     return json.dumps(data, default=str, indent=2)
+
+
+async def delete_variable(client: N8NClient, variable_id: str) -> str:
+    """Delete an instance variable. Requires write_mode.
+
+    Args:
+        client: The N8N API client.
+        variable_id: The variable ID to delete.
+
+    Returns:
+        JSON object confirming deletion.
+    """
+    if err := client.require_write():
+        return err
+    data = await client.delete(f"/variables/{variable_id}")
+    return json.dumps(data, default=str, indent=2)

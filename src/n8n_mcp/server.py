@@ -31,7 +31,7 @@ async def app_lifespan(server: FastMCP) -> AsyncIterator[dict[str, Any]]:
 mcp = FastMCP(
     "n8n-mcp",
     instructions=(
-        "The most comprehensive N8N MCP server — 41 tools covering workflows, "
+        "The most comprehensive N8N MCP server — 43 tools covering workflows, "
         "executions, credentials, tags, variables, data tables, security audits, "
         "and more. Includes double-tested workflow creation with automatic "
         "structural validation, dual execution passes, and consistency checks."
@@ -268,7 +268,7 @@ async def get_credential_schema(ctx: Context, credential_type: str) -> str:
 
 
 # ===========================================================================
-# TOOLS — Tags (4)
+# TOOLS — Tags (5)
 # ===========================================================================
 
 @mcp.tool()
@@ -295,8 +295,14 @@ async def update_tag(ctx: Context, tag_id: str, name: str) -> str:
     return await tags.update_tag(_client(ctx), tag_id, name)
 
 
+@mcp.tool()
+async def delete_tag(ctx: Context, tag_id: str) -> str:
+    """Delete a tag. Requires write_mode."""
+    return await tags.delete_tag(_client(ctx), tag_id)
+
+
 # ===========================================================================
-# TOOLS — Variables (3)
+# TOOLS — Variables (4)
 # ===========================================================================
 
 @mcp.tool()
@@ -315,6 +321,12 @@ async def create_variable(ctx: Context, key: str, value: str) -> str:
 async def update_variable(ctx: Context, variable_id: str, key: str, value: str) -> str:
     """Update an existing instance variable. Requires write_mode."""
     return await variables.update_variable(_client(ctx), variable_id, key, value)
+
+
+@mcp.tool()
+async def delete_variable(ctx: Context, variable_id: str) -> str:
+    """Delete an instance variable. Requires write_mode."""
+    return await variables.delete_variable(_client(ctx), variable_id)
 
 
 # ===========================================================================
@@ -430,7 +442,7 @@ async def data_tables_resource(ctx: Context) -> str:
 
 
 # ===========================================================================
-# PROMPTS (6)
+# PROMPTS (8)
 # ===========================================================================
 
 @mcp.prompt()

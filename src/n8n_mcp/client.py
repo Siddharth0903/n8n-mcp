@@ -28,6 +28,12 @@ class N8NClient:
             timeout=settings.timeout,
         )
 
+    async def __aenter__(self) -> "N8NClient":
+        return self
+
+    async def __aexit__(self, *exc: object) -> None:
+        await self.close()
+
     # -- low-level HTTP -------------------------------------------------
 
     async def _request(
@@ -138,7 +144,10 @@ class N8NClient:
         headers: dict[str, str] | None = None,
     ) -> dict | list:
         """Trigger an N8N workflow via its webhook URL."""
-        url = f"{self._settings.base_url.rstrip('/')}/webhook/{webhook_path}"
+        clean_path = webhook_path.strip("/")
+        if not clean_path or ".." in clean_path or clean_path.startswith("http"):
+            return {"error": f"Invalid webhook path: '{webhook_path}'", "status_code": 400}
+        url = f"{self._settings.base_url.rstrip('/')}/webhook/{clean_path}"
         req_headers = dict(headers or {})
 
         if self._settings.webhook_username and self._settings.webhook_password:
@@ -175,6 +184,6 @@ def _error_from_response(resp: httpx.Response) -> dict[str, Any]:
     try:
         body = resp.json()
         msg = body.get("message", body.get("error", resp.text))
-    except Exception:
+    except (ValueError, KeyError):
         msg = resp.text
     return {"error": msg, "status_code": resp.status_code}
